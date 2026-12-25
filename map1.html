@@ -53,98 +53,39 @@
 <!-- 説明ポップアップ -->
   <div class="info-sheet" id="infoSheet">
     <div class="info-header">
-      <h2 class="info-title" id="infoTitle">建物名</h2>
-      <button class="close-btn" onclick="closeInfo()">✕</button>
+      <h2 class="info-title" id="infoTitle">機材名</h2>
+      <button type="button" class="close-btn">✕</button>
     </div>
     
-    <!-- 💡 追加: 建物画像を表示する領域 -->
-    <img id="infoImage" src="" alt="建物の画像" class="info-image">
+    <!-- 機材画像を表示する領域 -->
+    <img id="infoImage" src="" alt="機材の画像" class="info-image">
 
     <p class="info-desc" id="infoDesc">説明文がここに表示されます。</p>
   </div>
 
+  <script src="js/stage-map.js"></script>
   <script>
-    const stage = document.getElementById('mapStage');
-    const viewport = document.getElementById('viewport');
-
-    // 💡 親要素（viewport）全体で操作を受け付ける Panzoom 設定
-    const panzoom = Panzoom(stage, {
-      maxScale: 5,
-      minScale: 0.5,
-      contain: false,
-      pinchAndPan: true,
-      canvas: true,
-      // 黒背景部分を含めた画面全体でドラッグを受け付ける設定
-      eventListenerContainer: viewport
-    });
-
-    // PCのマウスホイール操作用（カーソル位置を中心に拡大）
-    viewport.addEventListener('wheel', panzoom.zoomWithWheel);
-
-    // 建物の説明データ
-    const buildingData = {
-      marshall: { title: "マーシャル", desc: "ギターアンプのマーシャルです。音はマイクで録るのでケーブルはマイクに刺します。たこの11番に刺します", image: "marshall.jpg"},
-      JC: { title: "ジャズコーラス", desc: "ギターアンプのジャズコーラスです。LINE録りなのでケーブルは後ろのLINEOUTのLとRに刺します。Lをたこの9番に、Rをたこの10番に刺します", image: "JC.jpg"},
-      CenterVocal: { title: "中Vo.", desc: "中Vo.です。ワイヤレスなのでケーブルは受信機に刺します。たこの2番に刺します"},
-      RightVocal: { title: "上Vo.", desc: "上Vo.です。観客から見て右手のマイクです。たこの1番に刺します"},
-      LeftVocal: { title: "下Vo.", desc: "下Vo.です。観客から見て左手のマイクです。たこの3番に刺します"},
-      Keyboard: { title: "キーボードDI", desc: "キーボードのためのDIです。LとRと2つあります。Lをたこの7番に、Rをたこの8番に刺します"},
-      Bass: { title: "ベーアン", desc: "ベースアンプです。LINE録りなのでケーブルは背面の端子に直接刺します。たこの6番に刺します", image: "bass.jpg"},
-      Hub: { title: "たこ", desc: "すべてのキャノンケーブルが集まってくるところです。それぞれケーブルに付いているタグの番号の穴に刺してください。", image: "hub.jpg"},
-      LeftHighSP: { title: "下手 中高音スピーカー", desc: "下手の中高音スピーカーです。PA卓から近いので中高音 短のケーブルで繋ぎます", image: "main.jpg"},
-      RightHighSP: { title: "上手 中高音スピーカー", desc: "上手の中高音スピーカーです。PA卓から遠いので中高音 長のケーブルで繋ぎます", image: "main.jpg"},
-      LeftLowSP: { title: "下手 低音スピーカー", desc: "下手の低音スピーカーです。PA卓から近いので低音 短のケーブルで繋ぎます", image: "main.jpg"},
-      RightLowSP: { title: "上手 低音スピーカー", desc: "上手の低音スピーカーです。PA卓から遠いので低音 長のケーブルで繋ぎます", image: "main.jpg"},
-      BassBack: { title: "ベース返し", desc: "ベースの返しです。", image: "back.jpg"},
-      KeyboardBack: { title: "キーボード返し", desc: "キーボードの返しです。この返しだけスピコンは繋がずにボーカル返しとシールドで接続します", image: "back.jpg"},
-      VocalBack: { title: "ボーカル返し", desc: "ボーカルの返しです。キーボード返しもこれに繋ぎます。", image: "back.jpg"},
-      GuitarBack: { title: "ギター返し", desc: "ギターの返しです。", image: "back.jpg"},
-      DrumBack: { title: "ドラム返し", desc: "ドラムの返しです。", image: "back.jpg"},
-      Top: { title: "ドラムトップ", desc: "シンバルやタムの音を録るマイクです。たこの12番に刺します"},
-      BassDrum: { title: "バスドラム", desc: "バスドラの音を録るマイクです。たこの13番に刺します"},
-      Snare: { title: "スネアドラム", desc: "スネアドラムの音を録るマイクです。たこの14番に刺します"}
-
-    };
-
-    const infoSheet = document.getElementById('infoSheet');
-    const infoTitle = document.getElementById('infoTitle');
-    const infoDesc = document.getElementById('infoDesc');
-    const infoImage = document.getElementById('infoImage');
-    const areas = document.querySelectorAll('.building-area');
-
-areas.forEach(area => {
-      area.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = area.getAttribute('data-id');
-        const data = buildingData[id];
-
-        if (data) {
-          areas.forEach(a => a.classList.remove('active'));
-          area.classList.add('active');
-          infoTitle.textContent = data.title;
-          infoDesc.textContent = data.desc;
-
-          // 💡 2. 画像が設定されているかチェックして表示・非表示を切り替え
-          if (data.image) {
-            infoImage.src = data.image;
-            infoImage.classList.add('is-visible');
-          } else {
-            infoImage.classList.remove('is-visible');
-          }
-
-          infoSheet.classList.add('open');
-        }
-      });
-    });
-
-    function closeInfo() {
-      infoSheet.classList.remove('open');
-      areas.forEach(a => a.classList.remove('active'));
-    }
-
-    // マップの何もない背景をタップしたら閉じる
-    viewport.addEventListener('click', () => {
-      closeInfo();
+    initStageMap({
+      marshall: { title: "マーシャル", desc: "ギターアンプのマーシャルです。音はマイクで録るのでケーブルはマイクに刺します。たこの11番に刺します", image: "marshall.jpg" },
+      JC: { title: "ジャズコーラス", desc: "ギターアンプのジャズコーラスです。LINE録りなのでケーブルは後ろのLINEOUTのLとRに刺します。Lをたこの9番に、Rをたこの10番に刺します", image: "JC.jpg" },
+      CenterVocal: { title: "中Vo.", desc: "中Vo.です。ワイヤレスなのでケーブルは受信機に刺します。たこの2番に刺します" },
+      RightVocal: { title: "上Vo.", desc: "上Vo.です。観客から見て右手のマイクです。たこの1番に刺します" },
+      LeftVocal: { title: "下Vo.", desc: "下Vo.です。観客から見て左手のマイクです。たこの3番に刺します" },
+      Keyboard: { title: "キーボードDI", desc: "キーボードのためのDIです。LとRと2つあります。Lをたこの7番に、Rをたこの8番に刺します" },
+      Bass: { title: "ベーアン", desc: "ベースアンプです。LINE録りなのでケーブルは背面の端子に直接刺します。たこの6番に刺します", image: "bass.jpg" },
+      Hub: { title: "たこ", desc: "すべてのキャノンケーブルが集まってくるところです。それぞれケーブルに付いているタグの番号の穴に刺してください。", image: "hub.jpg" },
+      LeftHighSP: { title: "下手 中高音スピーカー", desc: "下手の中高音スピーカーです。PA卓から近いので中高音 短のケーブルで繋ぎます", image: "main.jpg" },
+      RightHighSP: { title: "上手 中高音スピーカー", desc: "上手の中高音スピーカーです。PA卓から遠いので中高音 長のケーブルで繋ぎます", image: "main.jpg" },
+      LeftLowSP: { title: "下手 低音スピーカー", desc: "下手の低音スピーカーです。PA卓から近いので低音 短のケーブルで繋ぎます", image: "main.jpg" },
+      RightLowSP: { title: "上手 低音スピーカー", desc: "上手の低音スピーカーです。PA卓から遠いので低音 長のケーブルで繋ぎます", image: "main.jpg" },
+      BassBack: { title: "ベース返し", desc: "ベースの返しです。", image: "back.jpg" },
+      KeyboardBack: { title: "キーボード返し", desc: "キーボードの返しです。この返しだけスピコンは繋がずにボーカル返しとシールドで接続します", image: "back.jpg" },
+      VocalBack: { title: "ボーカル返し", desc: "ボーカルの返しです。キーボード返しもこれに繋ぎます。", image: "back.jpg" },
+      GuitarBack: { title: "ギター返し", desc: "ギターの返しです。", image: "back.jpg" },
+      DrumBack: { title: "ドラム返し", desc: "ドラムの返しです。", image: "back.jpg" },
+      Top: { title: "ドラムトップ", desc: "シンバルやタムの音を録るマイクです。たこの12番に刺します" },
+      BassDrum: { title: "バスドラム", desc: "バスドラの音を録るマイクです。たこの13番に刺します" },
+      Snare: { title: "スネアドラム", desc: "スネアドラムの音を録るマイクです。たこの14番に刺します" }
     });
   </script>
 </body>

@@ -1,39 +1,31 @@
 document.addEventListener('DOMContentLoaded', () => {
   sessionStorage.removeItem('adminAuthenticated');
 
-  // セッションストレージからログイン情報を取得
-  const userDataStr = sessionStorage.getItem('user');
+  const user = requireLogin();
+  if (!user) return;
 
-  // ログインしていない場合はログイン画面に戻す（ガード機能）
-  if (!userDataStr) {
-    alert('ログインしてください');
-    window.location.href = 'index.html';
-    return;
-  }
-
-  const user = JSON.parse(userDataStr);
-
-  // 画面要素の設定
   document.getElementById('welcome-title').textContent = `${user.username} さん`;
+
+  const residenceText = user.dormitory
+    ? `寮生 (${user.room || ''}号室)`
+    : '自宅生';
 
   const userInfoBox = document.getElementById('user-info-box');
   userInfoBox.innerHTML = `
     <div class="info-grid">
-      <div><b>学年:</b> ${user.grade}年</div>
-      <div><b>クラス:</b> ${user.class || '-'}</div>
-      <div><b>学科:</b> ${user.course || '-'}</div>
-      <div><b>学籍番号:</b> ${user.number || '-'}</div>
-      <div><b>性別:</b> ${user.gender || '-'}</div>
-      <div><b>住居:</b> ${user.dormitory ? `寮生 (${user.room || ''}号室)` : '自宅生'}</div>
-      <div><b>LINE:</b> ${user.line || '-'}</div>
-      <div><b>兼部先:</b> ${user.multi || 'なし'}</div>
+      <div><b>学年:</b> ${escapeHtml(user.grade)}年</div>
+      <div><b>クラス:</b> ${escapeHtml(user.class || '-')}</div>
+      <div><b>学科:</b> ${escapeHtml(user.course || '-')}</div>
+      <div><b>学籍番号:</b> ${escapeHtml(user.number || '-')}</div>
+      <div><b>性別:</b> ${escapeHtml(user.gender || '-')}</div>
+      <div><b>住居:</b> ${escapeHtml(residenceText)}</div>
+      <div><b>LINE:</b> ${escapeHtml(user.line || '-')}</div>
+      <div><b>兼部先:</b> ${escapeHtml(user.multi || 'なし')}</div>
     </div>
   `;
 
-  // ログアウト処理
   document.getElementById('logout-btn').addEventListener('click', () => {
-    sessionStorage.clear(); // セッションストレージを完全に破棄
-    sessionStorage.removeItem('user');
+    sessionStorage.clear();
     window.location.href = 'index.html';
   });
 });

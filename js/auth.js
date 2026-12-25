@@ -1,4 +1,3 @@
-// 要素取得
 const stepPassword = document.getElementById('step-password');
 const stepName = document.getElementById('step-name');
 const stepRegister = document.getElementById('step-register');
@@ -18,7 +17,6 @@ const roomInput = document.getElementById('room-input');
 const singleSelect = document.getElementById('single-select');
 const lineInput = document.getElementById('line-input');
 const multiInput = document.getElementById('multi-input');
-
 const dormOptions = document.getElementById('dorm-options');
 
 const verifyPasswordBtn = document.getElementById('verify-password-btn');
@@ -31,19 +29,17 @@ const msgRegister = document.getElementById('msg-register');
 const displayNewName = document.getElementById('display-new-name');
 const passwordLoading = document.getElementById('password-loading');
 
-// イベント
 verifyPasswordBtn.addEventListener('click', verifyPassword);
 checkMemberBtn.addEventListener('click', checkMember);
 registerBtn.addEventListener('click', registerMember);
 
 passwordInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
-    e.preventDefault(); // 予期せぬフォーム送信を防止
+    e.preventDefault();
     verifyPassword();
   }
 });
 
-// 2. 名前入力欄で Enter キーを押した場合
 usernameInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     e.preventDefault();
@@ -52,21 +48,11 @@ usernameInput.addEventListener('keydown', (e) => {
 });
 
 gradeSelect.addEventListener('change', () => {
-  const selectedGrade = gradeSelect.value;
-  if (selectedGrade === '1' || selectedGrade === '2') {
-    classGroup.classList.remove('hidden');
-  } else {
-    classGroup.classList.add('hidden');
-    classSelect.value = '';
-  }
+  toggleGradeClassField(gradeSelect, classGroup, classSelect);
 });
 
 dormitorySelect.addEventListener('change', () => {
-  if (dormitorySelect.value === 'true') {
-    dormOptions.classList.remove('hidden');
-  } else {
-    dormOptions.classList.add('hidden');
-  }
+  toggleDormOptionsField(dormitorySelect, dormOptions);
 });
 
 // 1. パスワード認証
@@ -79,12 +65,10 @@ async function verifyPassword() {
   verifyPasswordBtn.disabled = true;
 
   try {
-    const res = await fetch(`${BACKEND_URL}/api/verify-password`, {
+    const data = await apiRequest('/api/verify-password', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: password })
+      body: { password },
     });
-    const data = await res.json();
 
     if (data.success) {
       stepPassword.classList.add('hidden');
@@ -111,12 +95,10 @@ async function checkMember() {
   }
 
   try {
-    const res = await fetch(`${BACKEND_URL}/api/check-member`, {
+    const data = await apiRequest('/api/check-member', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: username })
+      body: { username },
     });
-    const data = await res.json();
 
     if (data.success) {
       if (data.is_new_user) {
@@ -124,7 +106,6 @@ async function checkMember() {
         stepName.classList.add('hidden');
         stepRegister.classList.remove('hidden');
       } else {
-        // ★既存ユーザー：セッションに保存してトップ画面(dashboard.html)へ遷移
         sessionStorage.setItem('user', JSON.stringify(data.user_data));
         window.location.href = 'dashboard.html';
       }
@@ -140,7 +121,8 @@ async function checkMember() {
 async function registerMember() {
   const isDorm = dormitorySelect.value === 'true';
   const selectedGrade = gradeSelect.value;
-  const memberClass = (selectedGrade === '1' || selectedGrade === '2') ? classSelect.value.trim() : '';
+  const memberClass =
+    selectedGrade === '1' || selectedGrade === '2' ? classSelect.value.trim() : '';
   const furigana = furiganaInput.value.trim();
 
   if (!furigana) {
@@ -158,23 +140,20 @@ async function registerMember() {
     gender: genderSelect.value,
     dormitory: isDorm,
     room: isDorm && roomInput.value ? parseInt(roomInput.value, 10) : null,
-    single: isDorm ? (singleSelect.value === 'true') : false,
+    single: isDorm ? singleSelect.value === 'true' : false,
     line: lineInput.value.trim(),
-    multi: multiInput.value.trim()
+    multi: multiInput.value.trim(),
   };
 
   msgRegister.textContent = '';
 
   try {
-    const res = await fetch(`${BACKEND_URL}/api/register-member`, {
+    const data = await apiRequest('/api/register-member', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: payload,
     });
-    const data = await res.json();
 
     if (data.success) {
-      // ★登録成功時：登録したデータを保存してトップ画面へ
       sessionStorage.setItem('user', JSON.stringify(data.user_data));
       window.location.href = 'dashboard.html';
     } else {
